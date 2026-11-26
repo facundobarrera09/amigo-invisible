@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Invisible</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#2a1f1a; --muted:#7a6a5f;
+    --red:#b3261e; --red-d:#8c1c16; --green:#1f5f3f; --line:#e6dccb;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:640px;margin:0 auto;padding:32px 18px 64px}
+  header{text-align:center;margin-bottom:24px}
+  header .logo{font-size:44px;line-height:1}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:34px;margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-family:Georgia,serif;font-size:21px;margin:0 0 12px}
+  .sub{color:var(--muted);margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+  label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  .hint{font-weight:400;color:var(--muted);font-size:13px}
+  input,textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{outline:2px solid rgba(179,38,30,.25);border-color:var(--red)}
+  textarea{min-height:150px;resize:vertical}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;transition:transform .05s,background .15s}
+  button:active{transform:translateY(1px)}
+  .btn{background:var(--red);color:#fff}
+  .btn:hover{background:var(--red-d)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{background:#f3ece0}
+  .btn-wa{background:#1f8f4e;color:#fff}
+  .btn-wa:hover{background:#18743f}
+  .btn-block{width:100%;padding:15px;font-size:17px}
+  .small{padding:8px 12px;font-size:14px}
+  .excl-list{list-style:none;padding:0;margin:10px 0 0}
+  .excl-list li{display:flex;justify-content:space-between;align-items:center;background:#f8f3ea;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px}
+  .excl-list li button{background:none;color:var(--muted);padding:2px 6px}
+  .err{background:#fdecea;color:var(--red-d);border-radius:10px;padding:10px 12px;margin-top:14px;font-size:14px;display:none}
+  .ok{background:#e7f3ec;color:var(--green);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+  .person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .person:last-child{border-bottom:0}
+  .person .name{font-weight:600}
+  .person .acts{display:flex;gap:6px;flex-shrink:0}
+  .sent{color:var(--green);font-size:12px;font-weight:600}
+  .hidden{display:none!important}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+
+  /* Revelado */
+  .reveal{text-align:center}
+  .gift{font-size:96px;line-height:1;margin:18px 0;display:inline-block;cursor:pointer;user-select:none}
+  .gift.shake{animation:shake .6s ease-in-out 2}
+  .gift.pop{animation:pop .5s ease-out forwards}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  @keyframes pop{0%{transform:scale(1)}60%{transform:scale(1.35)}100%{transform:scale(0);opacity:0}}
+  .result{animation:fadein .6s ease-out}
+  @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .target{font-family:Georgia,serif;font-size:42px;font-weight:700;color:var(--red);margin:6px 0 18px;word-break:break-word}
+  .details{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+  .chip{background:#f8f3ea;border-radius:999px;padding:6px 14px;font-size:14px}
+  .msg{font-style:italic;color:var(--muted);margin:0 0 16px}
+  .warn{background:#fff6e0;border:1px solid #f0dfaf;border-radius:10px;padding:12px 14px;font-size:14px;color:#6d5410}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ====== MODO ORGANIZADOR ====== -->
+  <section id="organizer" class="hidden">
+    <header>
+      <div class="logo">🎁</div>
+      <h1>Amigo Invisible</h1>
+      <p class="sub">Sorteá y mandá un link secreto a cada uno. Ni vos vas a saber quién le regala a quién.</p>
+    </header>
+
+    <div id="setup">
+      <div class="card">
+        <h2>1. El grupo</h2>
+        <label for="group">Nombre del grupo</label>
+        <input id="group" placeholder="Ej: Navidad familia 2026" maxlength="60">
+        <div class="row">
+          <div>
+            <label for="budget">Presupuesto <span class="hint">(opcional)</span></label>
+            <input id="budget" placeholder="Ej: $20.000" maxlength="30">
+          </div>
+          <div>
+            <label for="date">Fecha del intercambio <span class="hint">(opcional)</span></label>
+            <input id="date" type="date">
+          </div>
+        </div>
+        <label for="message">Mensaje para todos <span class="hint">(opcional)</span></label>
+        <input id="message" placeholder="Ej: Nada de medias 😅" maxlength="140">
+      </div>
+
+      <div class="card">
+        <h2>2. Participantes</h2>
+        <label for="names">Un nombre por línea <span class="hint">(mínimo 3)</span></label>
+        <textarea id="names" placeholder="Ana&#10;Bruno&#10;Carla&#10;Diego"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>3. Exclusiones <span class="hint" style="font-family:system-ui">(opcional)</span></h2>
+        <p class="sub" style="font-size:14px">Parejas que no deberían tocarse entre sí (ej: novios, hermanos).</p>
+        <div class="row" style="margin-top:12px">
+          <select id="exA"></select>
+          <select id="exB"></select>
+          <button class="btn-ghost small" id="addEx" style="flex:0 0 auto">Agregar</button>
+        </div>
+        <ul class="excl-list" id="exList"></ul>
+      </div>
+
+      <button class="btn btn-block" id="drawBtn">🎲 Sortear</button>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div id="links" class="hidden">
+      <div class="card">
+        <div class="ok">✅ Sorteo hecho. Los resultados <b>no se muestran acá</b>: cada link revela solo el amigo invisible de esa persona.</div>
+        <div class="warn" style="margin-bottom:14px">
+          ⚠️ Mandá cada link <b>por privado</b> a su dueño, no los pegues todos en el grupo. Y no los abras vos (salvo el tuyo), si no te enterás.
+        </div>
+        <h2 id="linksTitle">Links</h2>
+        <div id="people"></div>
+      </div>
+      <div class="row">
+        <button class="btn-ghost" id="dlBtn">⬇️ Descargar links (.txt)</button>
+        <button class="btn-ghost" id="resetBtn">↺ Nuevo sorteo</button>
+      </div>
+      <p class="sub" style="font-size:13px;margin-top:12px">Nada se guarda en ningún servidor. Si cerrás esta pestaña sin enviar los links, vas a tener que sortear de nuevo (descargá el .txt por las dudas).</p>
+    </div>
+  </section>
+
+  <!-- ====== MODO PARTICIPANTE ====== -->
+  <section id="participant" class="hidden">
+    <header>
+      <div class="logo">🎄</div>
+      <h1 id="pGroup">Amigo Invisible</h1>
+    </header>
+    <div class="card reveal">
+      <div id="pre">
+        <h2 id="hello">Hola</h2>
+        <p class="warn" id="onlyFor"></p>
+        <div class="gift" id="gift" title="Tocá para abrir">🎁</div>
+        <button class="btn btn-block" id="openBtn"></button>
+      </div>
+      <div id="post" class="hidden result">
+        <p class="sub">Te toca regalarle a</p>
+        <div class="target" id="target"></div>
+        <div class="details" id="details"></div>
+        <p class="msg" id="pMsg"></p>
+        <button class="btn-ghost small" id="hideBtn">🙈 Ocultar</button>
+        <p class="sub" style="font-size:13px;margin-top:16px">Guardá este link: podés volver a abrirlo cuando quieras. No se lo muestres a nadie 🤫</p>
+      </div>
+    </div>
+    <div id="bad" class="card hidden"><h2>Link inválido</h2><p class="sub">Este link está roto o incompleto. Pedile al organizador que te lo reenvíe.</p></div>
+  </section>
+
+  <footer>Funciona 100% en tu navegador · los datos viajan solo dentro de cada link</footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // ---------- Codificación del link ----------
+  // El contenido va en el fragmento (#...), que el navegador nunca envía al servidor.
+  // Se ofusca con una clave aleatoria para que el nombre no se lea a simple vista en la URL.
+  function b64url(bytes){
+    let s=''; bytes.forEach(b=>s+=String.fromCharCode(b));
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function unb64url(str){
+    str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='=';
+    const s=atob(str); return Uint8Array.from(s,c=>c.charCodeAt(0));
+  }
+  function encode(obj){
+    const data=new TextEncoder().encode(JSON.stringify(obj));
+    const key=crypto.getRandomValues(new Uint8Array(16));
+    const out=new Uint8Array(16+data.length); out.set(key);
+    data.forEach((b,i)=>out[16+i]=b^key[i%16]^((i*31)&255));
+    return b64url(out);
+  }
+  function decode(str){
+    const raw=unb64url(str); const key=raw.slice(0,16); const data=raw.slice(16);
+    const plain=data.map((b,i)=>b^key[i%16]^((i*31)&255));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  // ---------- Sorteo ----------
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){
+      const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function draw(names, excl){
+    const bad=(a,b)=>a===b||excl.has(a+'\u0000'+b);
+    for(let t=0;t<20000;t++){
+      const r=shuffle(names.slice());
+      if(names.every((g,i)=>!bad(g,r[i]))) return names.map((g,i)=>[g,r[i]]);
+    }
+    return null;
+  }
+
+  const hash=location.hash.slice(1);
+  if(hash.startsWith('r=')) participantMode(hash.slice(2));
+  else organizerMode();
+
+  // ---------- Organizador ----------
+  function organizerMode(){
+    $('organizer').classList.remove('hidden');
+    let exclusions=[]; // [a,b]
+
+    const getNames=()=>{
+      const seen=new Set(), out=[];
+      $('names').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(n=>{
+        const k=n.toLowerCase(); if(!seen.has(k)){seen.add(k);out.push(n);}
+      });
+      return out;
+    };
+    const fillSelects=()=>{
+      const names=getNames();
+      ['exA','exB'].forEach(id=>{
+        const sel=$(id), prev=sel.value;
+        sel.innerHTML='<option value="">—</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');
+        if(names.includes(prev)) sel.value=prev;
+      });
+      exclusions=exclusions.filter(([a,b])=>names.includes(a)&&names.includes(b));
+      renderEx();
+    };
+    const renderEx=()=>{
+      $('exList').innerHTML=exclusions.map(([a,b],i)=>
+        `<li><span>${esc(a)} ✕ ${esc(b)}</span><button data-i="${i}" aria-label="Quitar">✕</button></li>`).join('');
+    };
+    $('names').addEventListener('input',fillSelects);
+    $('exList').addEventListener('click',e=>{
+      const i=e.target.dataset.i; if(i!==undefined){exclusions.splice(+i,1);renderEx();}
+    });
+    $('addEx').onclick=()=>{
+      const a=$('exA').value,b=$('exB').value;
+      if(!a||!b||a===b) return;
+      if(!exclusions.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))) exclusions.push([a,b]);
+      renderEx();
+    };
+
+    let current=[];
+    $('drawBtn').onclick=()=>{
+      const err=$('err'); err.style.display='none';
+      const names=getNames();
+      if(names.length<3){ showErr('Necesitás al menos 3 participantes.'); return; }
+      const ex=new Set();
+      exclusions.forEach(([a,b])=>{ex.add(a+'\u0000'+b);ex.add(b+'\u0000'+a);});
+      const pairs=draw(names,ex);
+      if(!pairs){ showErr('No hay sorteo posible con esas exclusiones. Sacá alguna.'); return; }
+
+      const group=$('group').value.trim()||'Amigo Invisible';
+      const base=location.href.split('#')[0];
+      const meta={g:group,b:$('budget').value.trim(),f:$('date').value,m:$('message').value.trim()};
+      current=pairs.map(([giver,rec])=>({
+        name:giver,
+        url:base+'#r='+encode({...meta,d:giver,r:rec})
+      }));
+      // a partir de acá el resultado del sorteo solo existe dentro de cada link
+      renderLinks(group);
+    };
+    function showErr(m){ const e=$('err'); e.textContent=m; e.style.display='block'; }
+
+    function renderLinks(group){
+      $('setup').classList.add('hidden'); $('links').classList.remove('hidden');
+      $('linksTitle').textContent=`Links · ${group}`;
+      $('people').innerHTML=current.map((p,i)=>`
+        <div class="person">
+          <div><div class="name">${esc(p.name)}</div><div class="sent hidden" id="s${i}">✓ enviado</div></div>
+          <div class="acts">
+            <button class="btn-ghost small" data-copy="${i}">Copiar</button>
+            <button class="btn-wa small" data-wa="${i}">WhatsApp</button>
+          </div>
+        </div>`).join('');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    const msgFor=p=>`¡Hola ${p.name}! 🎁 Este es tu link personal para el amigo invisible "${$('group').value.trim()||'Amigo Invisible'}". Es solo para vos, no lo compartas:\n${p.url}`;
+    $('people').addEventListener('click',async e=>{
+      const c=e.target.dataset.copy, w=e.target.dataset.wa;
+      if(c!==undefined){
+        try{ await navigator.clipboard.writeText(msgFor(current[c])); e.target.textContent='¡Copiado!'; }
+        catch{ prompt('Copiá este mensaje:',msgFor(current[c])); }
+        setTimeout(()=>e.target.textContent='Copiar',1500);
+        $('s'+c).classList.remove('hidden');
+      }
+      if(w!==undefined){
+        window.open('https://wa.me/?text='+encodeURIComponent(msgFor(current[w])),'_blank');
+        $('s'+w).classList.remove('hidden');
+      }
+    });
+    $('dlBtn').onclick=()=>{
+      const txt=current.map(p=>`${p.name}:\n${p.url}\n`).join('\n');
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+      a.download='links-amigo-invisible.txt'; a.click();
+    };
+    $('resetBtn').onclick=()=>{
+      if(!confirm('¿Hacer un sorteo nuevo? Los links anteriores siguen funcionando, así que avisá que valen los nuevos.')) return;
+      current=[]; $('links').classList.add('hidden'); $('setup').classList.remove('hidden');
+    };
+  }
+
+  // ---------- Participante ----------
+  function participantMode(code){
+    $('participant').classList.remove('hidden');
+    let d;
+    try{ d=decode(code); if(!d.d||!d.r) throw 0; }
+    catch{ document.querySelector('#participant .reveal').classList.add('hidden'); $('bad').classList.remove('hidden'); return; }
+
+    document.title=`${d.g} · Amigo Invisible`;
+    $('pGroup').textContent=d.g;
+    $('hello').textContent=`Hola, ${d.d} 👋`;
+    $('onlyFor').innerHTML=`Este link es <b>solo para ${esc(d.d)}</b>. Si no sos ${esc(d.d)}, cerrá esta página sin abrir el regalo.`;
+    $('openBtn').textContent=`Soy ${d.d}, abrir mi regalo`;
+
+    const open=()=>{
+      const g=$('gift'); g.classList.add('shake');
+      setTimeout(()=>{ g.classList.remove('shake'); g.classList.add('pop'); },1200);
+      setTimeout(()=>{
+        $('pre').classList.add('hidden'); $('post').classList.remove('hidden');
+        $('target').textContent=d.r;
+        const chips=[];
+        if(d.b) chips.push(`💰 ${esc(d.b)}`);
+        if(d.f){ const [y,m,dd]=d.f.split('-'); chips.push(`📅 ${dd}/${m}/${y}`); }
+        $('details').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
+        $('pMsg').textContent=d.m||'';
+      },1700);
+    };
+    $('openBtn').onclick=open; $('gift').onclick=open;
+    $('hideBtn').onclick=()=>{
+      $('post').classList.add('hidden'); $('pre').classList.remove('hidden');
+      const g=$('gift'); g.classList.remove('pop');
+    };
+  }
+
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+})();
+</script>
+</body>
+</html>
